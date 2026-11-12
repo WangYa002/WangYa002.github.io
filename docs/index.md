@@ -1,17 +1,25 @@
 ---
 layout: home
 
-hero:
+head:
+  - - script
+    - id: pipeline-intro-first-paint
+    - |
+      try {
+        if (!sessionStorage.getItem('blog-constellation-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('blog-intro-pending')
+        }
+      } catch {}
+
+pipelineHero:
   name: "汪洋恣意"
   tagline: "致力于用 CPP 构建高性能的一切"
-  image: false
+  keywords: ["C++", "Linux", "CMake", "Redis", "Kafka", "epoll", "GDB"]
   actions:
-    - theme: brand
-      text: 阅读技术文章
+    - text: 阅读技术文章
       link: /posts/
-    - theme: alt
-      text: 关于我
-      link: /about
+    - text: 关于我
+      link: /about.html
 
 features:
   - icon: 🚀

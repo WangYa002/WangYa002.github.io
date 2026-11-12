@@ -7,24 +7,47 @@
       <Busuanzi class="page-views" />
     </template>
     <template #layout-top>
-      <IntroAnimation />
+      <IntroAnimation
+        v-if="frontmatter.pipelineHero"
+        :hero="frontmatter.pipelineHero"
+        :get-entry-point="getPacketEntry"
+        @launch="playEntrance"
+        @entered="focusHome"
+      />
+    </template>
+    <template #home-hero-before>
+      <PipelineHero v-if="frontmatter.pipelineHero" ref="pipelineHero" :hero="frontmatter.pipelineHero" />
     </template>
   </DefaultTheme.Layout>
 </template>
 
 <script setup>
-import { nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import Busuanzi from './Busuanzi.vue'
 import Logo from './Logo.vue'
 import IntroAnimation from './IntroAnimation.vue'
+import PipelineHero from './PipelineHero.vue'
 import { getChinaTimeTheme } from '../chinaTimeTheme.mjs'
 
 const route = useRoute()
-const { isDark } = useData()
+const { frontmatter, isDark } = useData()
+const pipelineHero = ref(null)
 let lastScheduledTheme
 let themeCheckInterval
+
+function getPacketEntry() {
+  return pipelineHero.value?.getEntryPoint()
+}
+
+function playEntrance(delay) {
+  pipelineHero.value?.playIntro(delay)
+}
+
+function focusHome() {
+  pipelineHero.value?.focusPrimary()
+}
 
 function updateBrowserThemeColor() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
@@ -73,19 +96,9 @@ watch(isDark, updateBrowserThemeColor)
 }
 
 :deep(.nav-logo) {
-  width: 40px;
-  height: 40px;
-  margin-right: 8px;
-  cursor: pointer;
-}
-
-:deep(.VPHero .main) {
-  text-align: center;
-  margin-inline: auto;
-}
-
-:deep(.VPHero .actions) {
-  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 10px;
 }
 
 :deep(.VPNavBar) {
@@ -93,9 +106,4 @@ watch(isDark, updateBrowserThemeColor)
   position: relative;
 }
 
-@media (max-width: 768px) {
-  :deep(.VPHero .container) {
-    padding-top: 0.75rem;
-  }
-}
 </style>
