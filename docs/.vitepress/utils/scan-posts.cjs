@@ -17,6 +17,8 @@ const CATEGORY_ORDER = {
   '项目经历': 7,
   '工具与部署': 8,
   'GOlang&C++': 9,
+  'Pans框架': 11,
+  '程序员自我修养': 12,
   '前端开发': 10,
   '其他': 99,
 }
@@ -32,6 +34,8 @@ const CATEGORY_ICON = {
   '算法': '🧮',
   '项目经历': '🚀',
   'GOlang&C++': '🐹',
+  'Pans框架': '🧩',
+  '程序员自我修养': '📖',
   '前端开发': '🎨',
   '其他': '📦',
 }
@@ -120,6 +124,10 @@ function getPosts() {
   }).filter(post => post.date).sort((a, b) => new Date(b.date) - new Date(a.date))
 }
 
+// 侧边栏占位栏目：还没有文章也要先显示出来；文章写好后 frontmatter 的
+// category 与栏目名一致，就会自动归入对应分组
+const EMPTY_SIDEBAR_CATEGORIES = ['Pans框架', '程序员自我修养']
+
 function generateSidebar() {
   const posts = getPosts()
   const groups = {}
@@ -130,12 +138,15 @@ function generateSidebar() {
     groups[cat].push(post)
   })
 
-  return Object.entries(groups)
-    .sort(([a], [b]) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99))
-    .map(([cat, items]) => ({
+  // 有文章的分类 + 占位栏目合并，统一按 CATEGORY_ORDER 排序
+  const categories = new Set([...Object.keys(groups), ...EMPTY_SIDEBAR_CATEGORIES])
+
+  return [...categories]
+    .sort((a, b) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99))
+    .map(cat => ({
       text: cat,
       collapsed: true,
-      items: items.map(post => ({
+      items: (groups[cat] || []).map(post => ({
         text: post.title,
         link: `/posts/${post.slug}`,
       })),
